@@ -1,19 +1,25 @@
 ---
 name: codex-proxy-launcher
-description: Create or repair a full-featured Windows desktop launcher that forces the Codex or ChatGPT app through a user-specified local HTTP proxy and survives AppX updates. Use for reconnecting problems, stale executable paths, proxy launch shortcuts, or broken shortcut icons on Windows.
+description: Create or repair a desktop HTTP proxy launcher for Codex on Windows or for Codex inside ChatGPT.app on macOS. Use for reconnecting problems, stale executable paths, proxy launch shortcuts, or broken shortcut icons on Windows.
 ---
 
 # Codex Proxy Launcher
 
 Create the working launcher and verify it. Do not stop at instructions.
 
-## Required Input
+## macOS
+
+Copy `assets/Codex Proxy Launcher.command` to the desktop and set its executable bit. Run the desktop copy with `--check` and report the result. The launcher reads the enabled macOS HTTP proxy at 127.0.0.1 on each launch. It targets /Applications/ChatGPT.app. Ask the user to quit ChatGPT with ⌘Q and double-click the launcher to start a fresh process.
+
+## Windows
+
+### Required Input
 
 Obtain the user's local HTTP proxy port before changing files. If absent, ask one concise question in the user's language: `你的本地 HTTP 代理端口是多少？只需要给我数字，例如 7897。`
 
 Accept an integer from 1 through 65535. Default to loopback host `127.0.0.1`; ask for a host only when the user explicitly needs a non-loopback proxy.
 
-## Install Or Repair
+### Install Or Repair
 
 Run:
 
@@ -25,7 +31,7 @@ The installer creates a self-contained launcher folder on the desktop and `Codex
 
 Preserve all packaged behavior: standard proxy environment variables, Chromium proxy arguments, dynamic AppX/Manifest entrypoint discovery, `ChatGPT.exe` and `Codex.exe` compatibility, shortcut icon refresh after app updates, child-process tool PATH repair, `--check`, and `--env-check`. Launch the app through its registered AppUserModelID via `IApplicationActivationManager`; directly starting the WindowsApps EXE can fail with a missing package identity.
 
-## Verify
+### Verify
 
 Run the generated CMD with `--check`. Report the exact proxy URL, resolved app path, launcher folder, shortcut path, and proxy-port state. Run `--env-check` when the user asks about bundled command-line tools.
 

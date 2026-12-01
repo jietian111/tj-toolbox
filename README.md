@@ -9,7 +9,7 @@
 | [`organize-obsidian-inbox`](skills/organize-obsidian-inbox/) | 把当前对话、附件、网页和收件箱资料整理成 Obsidian 笔记 | 附上资料或讨论完成后说 `存入 Obsidian` |
 | [`image-prompt-manager`](skills/image-prompt-manager/) | 维护个人图片处理方案库，按当前图片推荐、执行并记录版本、结果和反馈 | 附图后说 `处理一下这个图片` |
 | [`project-handoff`](skills/project-handoff/) | 生成或更新 `HANDOFF.md`，让新任务在没有旧聊天记录时继续长期项目 | `使用 project-handoff，生成 HANDOFF.md` |
-| [`codex-proxy-launcher`](skills/codex-proxy-launcher/) | 为 Windows 生成强制使用本地 HTTP 代理、可适配 App 更新的 Codex 桌面快捷方式 | `使用 codex-proxy-launcher，帮我生成代理启动器` |
+| [`codex-proxy-launcher`](skills/codex-proxy-launcher/) | 为 Windows 和 macOS 创建使用本地 HTTP 代理的 Codex 桌面启动器 | `使用 codex-proxy-launcher，帮我生成代理启动器` |
 | [一键整理桌面](#windows-工具一键整理桌面) | 按类型重新排列 Windows 桌面图标，不移动或删除文件 | 从 [Releases](https://github.com/jietian111/tj-toolbox/releases) 下载运行 |
 
 ### 推荐：把资料自动存入 Obsidian
@@ -134,7 +134,7 @@ Skill 的源码和可安装内容位于仓库；变化中的个人数据库保�
 
 ### Codex Skill：codex-proxy-launcher
 
-[`codex-proxy-launcher`](skills/codex-proxy-launcher/) 用于解决 Windows Codex/ChatGPT App 因网络环境反复显示 `reconnecting` 的问题。Skill 会先询问本地 HTTP 代理端口，再在桌面创建完整的代理启动器和 `Codex.lnk` 快捷方式。
+[`codex-proxy-launcher`](skills/codex-proxy-launcher/) 为 Windows 和 macOS 创建桌面代理启动器。Mac 版适用于安装在 `/Applications/ChatGPT.app` 内的 Codex。
 
 #### 安装
 
@@ -152,9 +152,25 @@ https://github.com/jietian111/tj-toolbox/tree/main/skills/codex-proxy-launcher
 使用 codex-proxy-launcher，帮我在桌面生成 Codex 代理启动器。
 ```
 
+#### macOS 使用方法
+
+启用代理软件的系统 HTTP 代理，地址设为 `127.0.0.1`。启动器每次打开时自动读取端口。按 ⌘Q 完全退出 ChatGPT，再双击桌面的 `Codex Proxy Launcher.command`。
+
+也可以从仓库根目录手动安装并检查应用路径和端口连通性：
+
+```sh
+cp "skills/codex-proxy-launcher/assets/Codex Proxy Launcher.command" "$HOME/Desktop/"
+chmod +x "$HOME/Desktop/Codex Proxy Launcher.command"
+"$HOME/Desktop/Codex Proxy Launcher.command" --check
+```
+
+要确认实际连接，重新启动后在 Codex 发一条消息，再运行 `lsof -nP -iTCP:7897 -sTCP:ESTABLISHED`（把 7897 换成检查显示的端口）。查看 Codex 进程是否连接到该代理地址。
+
+#### Windows 使用方法
+
 Codex 会询问本地 HTTP 代理端口，只需回复数字，例如 `7897`。默认代理地址为 `http://127.0.0.1:<端口>`。
 
-#### 生成内容与功能
+#### Windows 生成内容与功能
 
 Skill 默认生成：
 
@@ -169,7 +185,7 @@ Skill 默认生成：
 
 启动器同时保留 Codex 子进程常用的 Git、Node.js、npm 和 ripgrep 路径修复，并提供 `--check` 和 `--env-check` 两个检查入口。前者显示代理端口状态、当前 App 路径、代理地址和快捷方式位置；后者额外显示这些命令行工具的实际路径及版本。
 
-代理端口关闭时仍可生成启动器，但使用前需要先启动本地代理软件。本 Skill 当前面向 Windows 10/11，不负责安装或配置代理软件，也不会修改系统级代理。修复时只覆盖它自己生成的启动器文件和 `Codex.lnk`，不会删除其他桌面内容。
+代理端口关闭时仍可生成启动器，但使用前需要先启动本地代理软件。Windows 启动器面向 Windows 10/11，不负责安装或配置代理软件，也不会修改系统级代理。修复时只覆盖它自己生成的启动器文件和 `Codex.lnk`，不会删除其他桌面内容。
 
 如果 ChatGPT/Codex 已在运行，新启动请求可能只会唤起现有窗口；要让新代理参数在主进程生效，需要先正常退出 App，再从生成的快捷方式重新打开。
 
