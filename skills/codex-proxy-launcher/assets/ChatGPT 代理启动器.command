@@ -14,7 +14,7 @@ sync_icon() {
   if [[ -f "$icon_path" ]]; then
     digest=$(/usr/bin/shasum -a 256 "$icon_path" | /usr/bin/awk '{print $1}')
     previous=$(/usr/bin/xattr -p "$attribute" "$target" 2>/dev/null) || previous=""
-    if [[ "$previous" == "$digest" && -s "$target/..namedfork/rsrc" ]]; then
+    if [[ "$previous" == "$digest" && ( -s "$target/..namedfork/rsrc" || -f "$target/Icon"$'\r' ) ]]; then
       return 0
     fi
   fi
@@ -30,7 +30,7 @@ JXA
   /usr/bin/xattr -w "$attribute" "$digest" "$target"
 }
 
-sync_icon "${0:A}" || echo '无法更新 Finder 图标，请检查文件写入权限。' >&2
+sync_icon "${CHATGPT_LAUNCHER_BUNDLE:-${0:A}}" || echo '无法更新 Finder 图标，请检查文件写入权限。' >&2
 settings=$(/usr/sbin/scutil --proxy)
 field() { print -r -- "$settings" | /usr/bin/awk -v key="$1" '$1==key {print $3; exit}'; }
 host=$(field HTTPProxy)
