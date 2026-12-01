@@ -154,17 +154,17 @@ https://github.com/jietian111/tj-toolbox/tree/main/skills/codex-proxy-launcher
 
 #### macOS 使用方法
 
-启用代理软件的系统 HTTP 代理，地址设为 `127.0.0.1`。启动器每次打开时自动读取端口。按 ⌘Q 完全退出 ChatGPT，再双击桌面的 `Codex Proxy Launcher.command`。
+启用 macOS 系统 HTTP 代理。每次打开启动器，它都会读取当前代理主机和端口、检查连接，并在 ChatGPT 图标更新后同步桌面图标。按 ⌘Q 完全退出 ChatGPT，再双击桌面的 `ChatGPT 代理启动器.command`。
 
 也可以从仓库根目录手动安装并检查应用路径和端口连通性：
 
 ```sh
-cp "skills/codex-proxy-launcher/assets/Codex Proxy Launcher.command" "$HOME/Desktop/"
-chmod +x "$HOME/Desktop/Codex Proxy Launcher.command"
-"$HOME/Desktop/Codex Proxy Launcher.command" --check
+cp "skills/codex-proxy-launcher/assets/ChatGPT 代理启动器.command" "$HOME/Desktop/"
+chmod +x "$HOME/Desktop/ChatGPT 代理启动器.command"
+"$HOME/Desktop/ChatGPT 代理启动器.command" --check
 ```
 
-要确认实际连接，重新启动后在 Codex 发一条消息，再运行 `lsof -nP -iTCP:7897 -sTCP:ESTABLISHED`（把 7897 换成检查显示的端口）。查看 Codex 进程是否连接到该代理地址。
+要确认实际连接，重新启动后在 Codex 发一条消息，再运行 `lsof -nP -iTCP:7897 -sTCP:ESTABLISHED`（把 7897 换成检查显示的端口，并核对远端地址）。查看 Codex 进程是否连接到该代理地址。
 
 #### Windows 使用方法
 

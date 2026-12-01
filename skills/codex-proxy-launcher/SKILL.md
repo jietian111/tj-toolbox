@@ -9,7 +9,7 @@ Create the working launcher and verify it. Do not stop at instructions.
 
 ## macOS
 
-Copy `assets/Codex Proxy Launcher.command` to the desktop and set its executable bit. Run the desktop copy with `--check` and report the result. The launcher reads the enabled macOS HTTP proxy at 127.0.0.1 on each launch. It targets /Applications/ChatGPT.app. Ask the user to quit ChatGPT with ⌘Q and double-click the launcher to start a fresh process.
+Copy `assets/ChatGPT 代理启动器.command` to the desktop and set its executable bit. Run the desktop copy with `--check` and report the result. The launcher reads the enabled macOS HTTP proxy host and port on each launch. It refreshes the desktop icon from the installed app when needed. It targets /Applications/ChatGPT.app. Ask the user to quit ChatGPT with ⌘Q and double-click the launcher to start a fresh process.
 
 ## Windows
 
