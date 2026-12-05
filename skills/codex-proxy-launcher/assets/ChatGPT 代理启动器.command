@@ -31,25 +31,28 @@ JXA
 }
 
 sync_icon "${CHATGPT_LAUNCHER_BUNDLE:-${0:A}}" || echo '无法更新 Finder 图标，请检查文件写入权限。' >&2
+version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")
 settings=$(/usr/sbin/scutil --proxy)
 field() { print -r -- "$settings" | /usr/bin/awk -v key="$1" '$1==key {print $3; exit}'; }
-host=$(field HTTPProxy)
-port=$(field HTTPPort)
-[[ "$(field HTTPEnable)" == 1 && -n "$host" && "$port" == <-> ]] && (( port >= 1 && port <= 65535 )) || {
-  echo '请先在 macOS 中启用系统 HTTP 代理，并检查主机和端口。'
-  exit 1
-}
-host=${host#\[}
-host=${host%\]}
-[[ "$host" != -* && "$host" != *[[:space:]/@]* ]] || { echo '代理主机无效'; exit 1; }
-url_host=$host
-[[ "$host" == *:* ]] && url_host="[$host]"
-proxy="http://$url_host:$port"
-/usr/bin/nc -G 2 -z "$host" "$port" || { echo "无法连接 $proxy"; exit 1; }
-echo "$app · $proxy"
+proxy=""
+for kind in HTTPS HTTP SOCKS; do
+  [[ "$(field "${kind}Enable")" == 1 ]] || continue
+  host=$(field "${kind}Proxy")
+  port=$(field "${kind}Port")
+  [[ -n "$host" && "$port" == <1-65535> ]] || continue
+  [[ "$host" == *:* && "$host" != \[*\] ]] && host="[$host]"
+  scheme=http
+  [[ "$kind" == SOCKS ]] && scheme=socks5h
+  proxy="$scheme://$host:$port"
+  break
+done
+printf 'ChatGPT %s · %s\n' "$version" "${proxy:-沿用 macOS 当前网络}"
 [[ "${1:-}" == --check ]] && exit 0
+if [[ -z "$proxy" ]]; then
+  exec /usr/bin/open -a "$app"
+fi
 if /usr/bin/pgrep -fx "$app/Contents/MacOS/ChatGPT" >/dev/null; then
-  echo '请先在 ChatGPT 中按 ⌘Q 完全退出，然后重新双击本文件。'
+  echo 'ChatGPT 已打开。若要应用新检测到的代理，请先按 ⌘Q 退出，再打开启动器。'
   exit 1
 fi
 args=()
