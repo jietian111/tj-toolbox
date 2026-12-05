@@ -9,7 +9,7 @@ Create the working launcher and verify it. Do not stop at instructions.
 
 ## macOS
 
-Run `zsh scripts/install_macos_launcher.zsh` from this skill directory. It installs a Finder-launchable desktop app, checks the proxy and reports the result. The launcher reads the enabled macOS HTTP proxy host and port on each launch. It refreshes the desktop icon from the installed app when needed. It targets /Applications/ChatGPT.app. Ask the user to quit ChatGPT with ⌘Q and double-click the launcher to start a fresh process.
+Run `zsh scripts/install_macos_launcher.zsh` from this skill directory. The Finder launcher targets `/Applications/ChatGPT.app`, reads its version, checks and syncs its icon, and reads the current explicit macOS proxy on every invocation. Without an explicit supported proxy it opens the original app normally, following the current system network. It never scans ports or changes system settings. If the app is running and a new proxy must be applied, ask the user to quit with ⌘Q and reopen via the launcher.
 
 ## Windows
 

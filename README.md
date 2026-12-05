@@ -154,15 +154,21 @@ https://github.com/jietian111/tj-toolbox/tree/main/skills/codex-proxy-launcher
 
 #### macOS 使用方法
 
-启用 macOS 系统 HTTP 代理。每次打开启动器，它都会读取当前代理主机和端口、检查连接，并在 ChatGPT 图标更新后同步桌面图标。按 ⌘Q 完全退出 ChatGPT，再双击桌面的 `ChatGPT 代理启动器.app`。启动器在后台运行，出错时会弹窗提示。
+两款启动器每次打开都会读取当前系统代理和原版版本，并检查桌面图标，只有不一致时才同步。找不到支持的显式代理时，就按原版方式打开，沿用当前 Wi‑Fi 或 VPN。启动器不扫端口、不保存旧地址，也不修改系统代理或原版 App。
 
-也可以从仓库根目录手动安装并检查应用路径和端口连通性：
+从仓库根目录安装（先安装对应的原版 App）：
 
 ```sh
+# ChatGPT / Codex
 zsh skills/codex-proxy-launcher/scripts/install_macos_launcher.zsh
+
+# Antigravity（需要 Xcode 命令行工具和 Swift）
+zsh tools/antigravity-launcher/install.zsh
 ```
 
-要确认实际连接，重新启动后在 Codex 发一条消息，再运行 `lsof -nP -iTCP:7897 -sTCP:ESTABLISHED`（把 7897 换成检查显示的端口，并核对远端地址）。查看 Codex 进程是否连接到该代理地址。
+安装后双击桌面上对应的代理启动器。若要给已经运行的应用应用新代理，请先按 ⌘Q 完全退出。ChatGPT 支持显式 HTTPS、HTTP 和 SOCKS 设置；Antigravity 只向新进程传入显式本机 HTTP/HTTPS 代理。两款启动器都不把 PAC 或 VPN 当成固定代理地址。
+
+Antigravity 使用代理时会先检查 Google HTTPS 端点；端点连通不代表登录或模型回复成功。诊断日志在 `~/Library/Logs/AntigravityProxyLauncher/launcher.log`。安装时可传入已有的桌面启动器路径来更新；安装脚本会拒绝覆盖原版或其他应用。
 
 #### Windows 使用方法
 
