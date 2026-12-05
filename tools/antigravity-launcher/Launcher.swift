@@ -1,3 +1,4 @@
+import CryptoKit
 import AppKit
 import Darwin
 import SystemConfiguration
@@ -170,9 +171,25 @@ func syncIcon(_ installation: Installation) {
         return
     }
 
+    let attribute = "local.antigravity.proxylauncher.icon-sha256"
+    let digest = installation.icon.flatMap { try? Data(contentsOf: $0) }.map {
+        SHA256.hash(data: $0).map { String(format: "%02x", $0) }.joined()
+    }
+    if let digest, fileManager.fileExists(atPath: customIcon.path),
+       let previous = try? command("/usr/bin/xattr", ["-p", attribute, launcher.path], quietErrors: true),
+       previous.status == 0, previous.output.trimmingCharacters(in: .whitespacesAndNewlines) == digest {
+        log("图标：未变化")
+        return
+    }
+
     let image = installation.icon.flatMap { NSImage(contentsOf: $0) }
         ?? workspace.icon(forFile: installation.url.path)
     if workspace.setIcon(image, forFile: launcher.path, options: []) {
+        if let digest {
+            _ = try? command("/usr/bin/xattr", ["-w", attribute, digest, launcher.path], quietErrors: true)
+        } else {
+            _ = try? command("/usr/bin/xattr", ["-d", attribute, launcher.path], quietErrors: true)
+        }
         log("图标：已同步 \(installation.icon?.lastPathComponent ?? "原应用的 Finder 图标")")
     } else {
         log("图标：同步失败，请检查桌面启动器的写入权限")
